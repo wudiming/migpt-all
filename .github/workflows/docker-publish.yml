@@ -31,7 +31,11 @@ jobs:
       - name: Compute Docker Tags
         id: meta
         run: |
-          GIT_TAG=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || echo "2.2.2")
+          RAW_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          GIT_TAG="${RAW_TAG#v}"
+          if [ -z "${GIT_TAG}" ]; then
+            GIT_TAG="2.2.2"
+          fi
           TAGS="ghcr.io/${GITHUB_REPOSITORY,,}:latest,ghcr.io/${GITHUB_REPOSITORY,,}:${GIT_TAG}"
           if [ "${DOCKERHUB_USER}" != "" ]; then
             TAGS="${TAGS},${DOCKERHUB_USER}/migpt-all:latest,${DOCKERHUB_USER}/migpt-all:${GIT_TAG}"
